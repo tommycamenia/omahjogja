@@ -228,7 +228,11 @@ export const listings = [
     highlights: ["Ruang tamu, ruang keluarga, dan dapur", "Carport dan taman", "SHM dan IMB"],
     date: "2025-03-22",
     posts: ["DHgRM7XSecQ"],
-    photos: ["Tampak depan rumah dan halaman berpaving di Wedomartani"],
+    photos: [
+      "Tampak depan rumah dan halaman berpaving di Wedomartani",
+      "Taman memanjang di samping rumah",
+      "Ruang tamu dengan sofa dan akses ke teras",
+    ],
   },
   {
     slug: "jalan-dahlia",

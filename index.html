@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Telusuri katalog rumah di Jogja dari Omah Jogja. Lihat foto, bandingkan harga dan spesifikasi, lalu tanyakan ketersediaan.">
+  <meta name="theme-color" content="#203b33">
+  <title>Omah Jogja — Katalog Rumah Dijual di Jogja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#katalog">Lewati ke katalog</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./" aria-label="Omah Jogja, beranda"><span class="roof" aria-hidden="true"></span>Omah Jogja</a>
+      <nav aria-label="Navigasi utama">
+        <a href="#katalog">Cari rumah</a>
+        <a class="header-contact" href="https://www.instagram.com/omahjogja_ig/">Instagram</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="overline"><span></span>Katalog properti Yogyakarta</p>
+        <h1 id="hero-title">Cari rumah<br>di <em>Jogja.</em></h1>
+        <p class="hero-intro">Lihat foto rumah, bandingkan harga dan spesifikasi, lalu tanyakan ketersediaan langsung ke Omah Jogja.</p>
+        <a class="button button-light" href="#katalog">Jelajahi katalog</a>
+      </div>
+      <figure class="hero-image">
+        <img src="./assets/rumah/bangunjiwo-1.jpg" alt="Tampak depan rumah dua lantai di Bangunjiwo" width="1200" height="1500" fetchpriority="high">
+        <figcaption><a href="./rumah.html?rumah=bangunjiwo">Bangunjiwo, Bantul</a></figcaption>
+      </figure>
+    </section>
+    <section class="wrap catalog" id="katalog" aria-labelledby="catalog-title">
+      <div class="section-head">
+        <div>
+          <p class="overline"><span></span>Daftar properti</p>
+          <h2 id="catalog-title">Rumah dijual</h2>
+        </div>
+        <p class="catalog-note">Harga mengikuti unggahan sumber. Hubungi Omah Jogja untuk harga dan ketersediaan terbaru.</p>
+      </div>
+      <form class="filters" id="filters" role="search" aria-label="Saring katalog rumah">
+        <label class="query">Kata kunci<input type="search" name="q" placeholder="Cari nama rumah atau lokasi"></label>
+        <label>Area<select name="area"><option value="">Semua area</option></select></label>
+        <label>Harga unggahan
+          <select name="price">
+            <option value="">Semua harga</option>
+            <option value="below">Di bawah Rp 500 juta</option>
+            <option value="mid">Rp 500–999 juta</option>
+            <option value="above">Rp 1 miliar ke atas</option>
+            <option value="unknown">Tanyakan harga</option>
+          </select>
+        </label>
+        <label>Urutkan
+          <select name="order">
+            <option value="">Unggahan terbaru</option>
+            <option value="low">Harga terendah</option>
+            <option value="high">Harga tertinggi</option>
+          </select>
+        </label>
+      </form>
+      <div class="results-bar">
+        <p id="result-count" role="status"></p>
+        <button class="text-button" type="reset" form="filters" id="reset-filters" hidden>Hapus filter</button>
+      </div>
+      <div id="properties" class="property-grid"></div>
+      <noscript><p>Aktifkan JavaScript untuk menjelajahi katalog, atau kunjungi <a href="https://www.instagram.com/omahjogja_ig/">Instagram Omah Jogja</a>.</p></noscript>
+    </section>
+    <section class="wrap contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">Ingin survei rumah?</h2>
+        <p>Kirim nama rumah yang Anda minati lewat DM Instagram.</p>
+      </div>
+      <a class="button button-solid" href="https://ig.me/m/omahjogja_ig">DM Omah Jogja</a>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <a class="wordmark" href="./"><span class="roof" aria-hidden="true"></span>Omah Jogja</a>
+    <a href="https://www.instagram.com/omahjogja_ig/">@omahjogja_ig</a>
+  </footer>
+</body>
+</html>

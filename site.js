@@ -1,15 +1,17 @@
 import { listings } from "./listings.js";
 
-const money = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+const money = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 });
 const fullDate = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" });
 const photoUrl = (home, index = 0) => `./assets/rumah/${home.slug}-${index + 1}.jpg`;
 const detailUrl = (home) => `./rumah.html?rumah=${encodeURIComponent(home.slug)}`;
 const sourceUrl = (post) => `https://www.instagram.com/omahjogja_ig/p/${post}/`;
 
-function priceLabel(price) {
+function priceLabel({ price, priceFrom }) {
   if (price === null) return "Tanyakan harga";
+  const prefix = priceFrom ? "Mulai Rp " : "Rp ";
+  if (price % 1_000_000) return prefix + money.format(price);
   const billion = price >= 1_000_000_000;
-  return `Rp ${money.format(price / (billion ? 1_000_000_000 : 1_000_000))} ${billion ? "miliar" : "juta"}`;
+  return `${prefix}${money.format(price / (billion ? 1_000_000_000 : 1_000_000))} ${billion ? "miliar" : "juta"}`;
 }
 
 function specs(home) {
@@ -36,7 +38,7 @@ function card(home) {
         <div class="property-body">
           <p class="location">${home.location}</p>
           <h3>${home.title}</h3>
-          <p class="card-price${home.price === null ? " unknown" : ""}">${priceLabel(home.price)}</p>
+          <p class="card-price${home.price === null ? " unknown" : ""}">${priceLabel(home)}</p>
           ${details.length ? `<p class="card-specs">${details.join(" · ")}</p>` : ""}
         </div>
         <span class="property-action">Lihat detail <span aria-hidden="true">+</span></span>
@@ -111,7 +113,10 @@ function initDetail() {
       <section class="gallery" aria-label="Galeri foto rumah">
         <figure>
           <img class="gallery-main" src="${photoUrl(home)}" alt="${home.photos[0]}" fetchpriority="high">
-          <figcaption id="photo-caption">${home.photos[0]}</figcaption>
+          <figcaption>
+            <span id="photo-caption">${home.photos[0]}</span>
+            <a class="gallery-original" href="${photoUrl(home)}" target="_blank" rel="noopener">Buka ukuran penuh</a>
+          </figcaption>
         </figure>
         ${home.photos.length > 1 ? `
           <div class="thumbnails" aria-label="Pilih foto">
@@ -125,7 +130,7 @@ function initDetail() {
         <p class="overline"><span></span>${home.location}</p>
         <h1>${home.title}</h1>
         <div class="detail-price">
-          <p>${priceLabel(home.price)}</p>
+          <p>${priceLabel(home)}</p>
           ${home.price === null ? "" : `<small>Harga saat diunggah${home.priceNote ? ` · ${home.priceNote}` : ""}</small>`}
         </div>
         ${facts.length ? `<dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>` : ""}
@@ -144,6 +149,7 @@ function initDetail() {
 
   const image = root.querySelector(".gallery-main");
   const caption = root.querySelector("#photo-caption");
+  const original = root.querySelector(".gallery-original");
   const buttons = [...root.querySelectorAll("[data-photo]")];
   for (const button of buttons) {
     button.addEventListener("click", () => {
@@ -151,6 +157,7 @@ function initDetail() {
       image.src = photoUrl(home, index);
       image.alt = home.photos[index];
       caption.textContent = home.photos[index];
+      original.href = photoUrl(home, index);
       for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
     });
   }

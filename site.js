@@ -4,7 +4,7 @@ const money = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 });
 const fullDate = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" });
 const photoUrl = (home, index = 0) => `./assets/rumah/${home.slug}-${index + 1}.jpg`;
 const detailUrl = (home) => `./rumah.html?rumah=${encodeURIComponent(home.slug)}`;
-const sourceUrl = (post) => `https://www.instagram.com/omahjogja_ig/p/${post}/`;
+const sourceUrl = (post, postType = "p") => `https://www.instagram.com/omahjogja_ig/${postType}/${post}/`;
 
 function priceLabel({ price, priceFrom }) {
   if (price === null) return "Tanyakan harga";
@@ -20,6 +20,7 @@ function specs(home) {
     ["Luas bangunan", home.building],
     ["Kamar tidur", home.beds],
     ["Kamar mandi", home.baths],
+    ["Harga per m²", home.unitPrice == null ? null : `Rp ${money.format(home.unitPrice)}`],
   ].filter(([, value]) => value != null);
 }
 
@@ -28,6 +29,7 @@ function card(home) {
     home.beds && `${home.beds} kamar tidur`,
     home.land && `LT ${home.land}`,
     home.building && `LB ${home.building}`,
+    home.unitPrice && `Rp ${money.format(home.unitPrice)} per m²`,
   ].filter(Boolean);
   return `
     <article class="property">
@@ -57,7 +59,7 @@ function matchesPrice(price, band) {
 
 function initCatalog() {
   const form = document.querySelector("#filters");
-  const { q, area, price, order } = form.elements;
+  const { q, kind, area, price, order } = form.elements;
   const grid = document.querySelector("#properties");
   const results = document.querySelector("#result-count");
   const reset = document.querySelector("#reset-filters");
@@ -67,9 +69,12 @@ function initCatalog() {
 
   function render() {
     const terms = q.value.toLocaleLowerCase("id").trim().split(/\s+/).filter(Boolean);
+    const selectedKind = kind?.value ?? "";
     const homes = listings.filter((home) => {
-      const text = [home.title, home.location, home.area, home.description].join(" ").toLocaleLowerCase("id");
+      const type = home.type ?? "rumah";
+      const text = [home.title, home.location, home.area, home.description, type].join(" ").toLocaleLowerCase("id");
       return terms.every((term) => text.includes(term))
+        && (!selectedKind || selectedKind === type)
         && (!area.value || area.value === home.area)
         && matchesPrice(home.price, price.value);
     });
@@ -80,10 +85,10 @@ function initCatalog() {
     } else {
       homes.sort((a, b) => b.date.localeCompare(a.date));
     }
-    results.textContent = `${homes.length} rumah`;
-    reset.hidden = !(terms.length || area.value || price.value || order.value);
+    results.textContent = `${homes.length} ${selectedKind || "properti"}`;
+    reset.hidden = !(terms.length || selectedKind || area.value || price.value || order.value);
     grid.innerHTML = homes.map(card).join("") || `
-      <div class="empty"><h3>Rumah belum ditemukan</h3><p>Coba kata kunci atau filter yang berbeda.</p></div>`;
+      <div class="empty"><h3>Properti belum ditemukan</h3><p>Coba kata kunci atau filter yang berbeda.</p></div>`;
   }
 
   form.addEventListener("submit", (event) => event.preventDefault());
@@ -103,14 +108,14 @@ function initDetail() {
   const slug = new URLSearchParams(window.location.search).get("rumah");
   const home = listings.find((listing) => listing.slug === slug);
   if (!home) {
-    root.innerHTML = '<div class="empty"><h1>Rumah belum ditemukan</h1><p>Pilih rumah dari katalog untuk melihat detailnya.</p></div>';
+    root.innerHTML = '<div class="empty"><h1>Properti belum ditemukan</h1><p>Pilih properti dari katalog untuk melihat detailnya.</p></div>';
     return;
   }
   document.title = `${home.title} — Omah Jogja`;
   const facts = specs(home);
   root.innerHTML = `
     <div class="detail-grid">
-      <section class="gallery" aria-label="Galeri foto rumah">
+      <section class="gallery" aria-label="Galeri foto properti">
         <figure>
           <img class="gallery-main" src="${photoUrl(home)}" alt="${home.photos[0]}" fetchpriority="high">
           <figcaption>
@@ -137,12 +142,12 @@ function initDetail() {
         <p class="description">${home.description}</p>
         ${home.highlights?.length ? `<ul class="highlights">${home.highlights.map((item) => `<li>${item}</li>`).join("")}</ul>` : ""}
         <div class="inquiry">
-          <a class="button button-solid" href="https://ig.me/m/omahjogja_ig">Tanya rumah ini</a>
-          <p>Untuk memastikan harga, ketersediaan, dan jadwal survei, sebutkan nama rumah ini saat mengirim DM.</p>
+          <a class="button button-solid" href="https://ig.me/m/omahjogja_ig">Tanya ${home.type ?? "rumah"} ini</a>
+          <p>Untuk memastikan harga, ketersediaan, dan jadwal survei, sebutkan nama properti ini saat mengirim DM.</p>
         </div>
         <div class="sources">
           <span>Diunggah <time datetime="${home.date}">${fullDate.format(new Date(home.date))}</time></span>
-          ${home.posts.map((post, i) => `<a href="${sourceUrl(post)}">${i ? "Unggahan sebelumnya" : "Lihat unggahan Instagram"}</a>`).join("")}
+          ${home.posts.map((post, i) => `<a href="${sourceUrl(post, home.postType)}">${i ? "Unggahan sebelumnya" : "Lihat unggahan Instagram"}</a>`).join("")}
         </div>
       </article>
     </div>`;

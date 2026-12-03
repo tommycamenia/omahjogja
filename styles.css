@@ -101,7 +101,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1; }
 .catalog-note { color: var(--muted); max-width: 36ch; padding-bottom: .35rem; }
 .filters {
   display: grid;
-  grid-template-columns: 1.6fr repeat(3, 1fr);
+  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
   gap: .75rem;
   margin-top: 1.7rem;
   padding: 1rem;
